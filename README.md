@@ -47,3 +47,7 @@ backend/fixtures/     sample FatturaPA + text invoices
 frontend/             React + Vite
 uploads/              stored files (gitignored-ish)
 ```
+
+## About the code
+
+This project was made with AI assistance. All fixing and code review was done by me ([BlackMirza01](https://github.com/BlackMirza01)).
