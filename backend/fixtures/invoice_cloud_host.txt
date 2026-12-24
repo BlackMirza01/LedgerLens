@@ -1,0 +1,11 @@
+FATTURA N. INV-4401
+Data: 2024-04-12
+Fornitore: CloudHost Italia SpA
+P.IVA IT09887766554
+
+Descrizione: Piano hosting Pro
+Imponibile: 80.00
+IVA 22%: 17.60
+Totale: 97.60 EUR
+
+Cliente: Bottega Demo srl

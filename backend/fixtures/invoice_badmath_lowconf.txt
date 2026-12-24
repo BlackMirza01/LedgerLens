@@ -1,0 +1,3 @@
+receipt lowconf badmath
+something garbled
+totale 100.00
