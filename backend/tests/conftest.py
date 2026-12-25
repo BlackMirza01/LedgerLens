@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from sqlalchemy.pool import StaticPool
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ.setdefault("LEDGERLENS_SECRET_KEY", "test-only-key-0123456789abcdef0123456789")
 
 from app.auth import hash_password  # noqa: E402
 from app.database import Base, get_db  # noqa: E402
@@ -119,3 +121,39 @@ def approver_header(client):
     )
     assert r.status_code == 200
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.fixture()
+def make_pending_doc(client):
+    """Upload the large sample invoice and return a document waiting for approval."""
+
+    def _make(headers):
+        with (FIXTURES / "invoice_energia_big.txt").open("rb") as f:
+            r = client.post(
+                "/api/documents/upload?sync=true",
+                headers=headers,
+                files={"file": ("invoice_energia_big.txt", f, "text/plain")},
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        if body["status"] == "needs_review":
+            inv = body["invoice"]
+            patch = client.patch(
+                f"/api/documents/{body['id']}/invoice",
+                headers=headers,
+                json={
+                    "net_amount": 1262.30,
+                    "vat_amount": 277.70,
+                    "total_amount": 1540.0,
+                    "invoice_number": inv["invoice_number"] or "EN-991",
+                    "currency": "EUR",
+                    "supplier_name": inv["supplier_name"] or "Energia Locale SpA",
+                    "supplier_vat": inv["supplier_vat"] or "IT05544332211",
+                },
+            )
+            assert patch.status_code == 200, patch.text
+            body = patch.json()
+        assert body["status"] == "pending_approval", body["status"]
+        return body
+
+    return _make
