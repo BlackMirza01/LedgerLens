@@ -213,7 +213,7 @@ def process_document_async(doc_id: int) -> None:
                     doc.error_message = "pipeline crashed"
                     db.commit()
             except Exception:  # noqa: BLE001
-                pass
+                log.exception("could not mark doc %s as failed", doc_id)
         finally:
             db.close()
 

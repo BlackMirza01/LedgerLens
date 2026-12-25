@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from jose import JWTError, jwt
+import jwt
 from passlib.context import CryptContext
 
 from app.config import settings
@@ -18,7 +18,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(subject: str, role: str, org_id: int | None) -> str:
-    expire = datetime.utcnow() + timedelta(minutes=settings.token_expire_minutes)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.token_expire_minutes)
     payload = {"sub": subject, "role": role, "org_id": org_id, "exp": expire}
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
 
@@ -26,5 +26,5 @@ def create_access_token(subject: str, role: str, org_id: int | None) -> str:
 def decode_token(token: str) -> dict:
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
-    except JWTError as exc:
+    except jwt.PyJWTError as exc:
         raise ValueError("invalid token") from exc

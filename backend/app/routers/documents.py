@@ -12,6 +12,7 @@ from app.deps import get_current_user, require_any
 from app.models import DocStatus, Document, Invoice, Role, User
 from app.pipeline import process_document, process_document_async, sha256_file
 from app.schemas import DocumentOut
+from app.uploads import read_limited
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -64,7 +65,7 @@ async def upload_document(
     if ext not in ALLOWED_EXT:
         raise HTTPException(400, f"Unsupported type {ext}")
 
-    data = await file.read()
+    data = await read_limited(file, settings.max_upload_bytes)
     if not data:
         raise HTTPException(400, "Empty file")
 
@@ -103,6 +104,8 @@ def reprocess(
     doc = db.query(Document).filter(Document.id == doc_id, Document.org_id == user.org_id).first()
     if not doc:
         raise HTTPException(404, "Document not found")
+    if doc.status == DocStatus.approved.value:
+        raise HTTPException(409, "Approved documents cannot be reprocessed")
     if doc.invoice:
         db.delete(doc.invoice)
         db.commit()

@@ -65,8 +65,18 @@ def _float(val: str, default: float = 0.0) -> float:
         return default
 
 
+# Invoices come from outside, so never expand entities or touch the network.
+_PARSER = etree.XMLParser(
+    resolve_entities=False,
+    no_network=True,
+    load_dtd=False,
+    dtd_validation=False,
+    huge_tree=False,
+)
+
+
 def parse_fatturapa(path: Path | str) -> InvoiceExtraction:
-    tree = etree.parse(str(path))
+    tree = etree.parse(str(path), _PARSER)
     root = tree.getroot()
 
     header = _child(root, "FatturaElettronicaHeader")

@@ -18,7 +18,7 @@ def get_current_user(
     try:
         payload = decode_token(creds.credentials)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token") from None
     email = payload.get("sub")
     user = db.query(User).filter(User.email == email).first()
     if not user:

@@ -36,8 +36,8 @@ def validate_extraction(ext: InvoiceExtraction) -> list[Issue]:
 
     # lines + VAT ≈ total (±0.02)
     if ext.lines:
-        lines_net = round(sum(l.line_total for l in ext.lines), 2)
-        lines_vat = round(sum(l.line_vat for l in ext.lines), 2)
+        lines_net = round(sum(line.line_total for line in ext.lines), 2)
+        lines_vat = round(sum(line.line_vat for line in ext.lines), 2)
         lines_gross = round(lines_net + lines_vat, 2)
         if abs(lines_gross - ext.total_amount) > 0.02:
             issues.append(

@@ -5,6 +5,8 @@ Run from backend/:  python -m app.seed
 
 from __future__ import annotations
 
+import os
+import secrets
 import shutil
 import uuid
 from pathlib import Path
@@ -48,6 +50,8 @@ def seed(reset: bool = False) -> None:
             db.add(org)
             db.flush()
 
+        demo_password = os.environ.get("LEDGERLENS_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+        pw_hash = hash_password(demo_password)
         users = [
             ("bookkeeper@bottega.local", "Anna Bookkeeper", Role.bookkeeper.value),
             ("approver@bottega.local", "Marco Approver", Role.approver.value),
@@ -60,7 +64,7 @@ def seed(reset: bool = False) -> None:
                     User(
                         email=email,
                         full_name=name,
-                        password_hash=hash_password("password123"),
+                        password_hash=pw_hash,
                         role=role,
                         org_id=org.id,
                     )
@@ -152,7 +156,7 @@ def seed(reset: bool = False) -> None:
             process_document(db, doc.id)
             print(f"imported {fname} → status={doc.status}")
 
-        print("Seed done. Login: bookkeeper@bottega.local / password123")
+        print(f"Seed done. Demo users: bookkeeper@, approver@, admin@bottega.local / {demo_password}")
     finally:
         db.close()
 
