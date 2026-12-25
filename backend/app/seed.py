@@ -5,7 +5,6 @@ Run from backend/:  python -m app.seed
 
 from __future__ import annotations
 
-import os
 import secrets
 import shutil
 import uuid
@@ -50,7 +49,7 @@ def seed(reset: bool = False) -> None:
             db.add(org)
             db.flush()
 
-        demo_password = os.environ.get("LEDGERLENS_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+        demo_password = settings.demo_password or secrets.token_urlsafe(12)
         pw_hash = hash_password(demo_password)
         users = [
             ("bookkeeper@bottega.local", "Anna Bookkeeper", Role.bookkeeper.value),
@@ -154,7 +153,7 @@ def seed(reset: bool = False) -> None:
             db.add(doc)
             db.commit()
             process_document(db, doc.id)
-            print(f"imported {fname} → status={doc.status}")
+            print(f"imported {fname} -> status={doc.status}")
 
         print(f"Seed done. Demo users: bookkeeper@, approver@, admin@bottega.local / {demo_password}")
     finally:

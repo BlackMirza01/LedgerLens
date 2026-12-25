@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     fuzzy_date_days: int = 3
     low_confidence: float = 0.75
     max_upload_bytes: int = 10 * 1024 * 1024
+    # Shared password for the demo users; a random one is generated when empty
+    demo_password: str = ""
     login_max_failures: int = 5
     login_window_seconds: int = 900
 
