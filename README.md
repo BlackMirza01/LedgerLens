@@ -36,7 +36,6 @@ After the first version, the project went through a round of review, fixes and t
 ## Run
 
 ```bash
-cd projects/02-LedgerLens
 
 python -m venv .venv
 source .venv/bin/activate
@@ -51,7 +50,7 @@ uvicorn app.main:app --reload --port 8102
 In another shell:
 
 ```bash
-cd projects/02-LedgerLens/frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -64,7 +63,7 @@ Demo users: `bookkeeper@`, `approver@`, `admin@bottega.local`. The seed step pri
 ## Tests
 
 ```bash
-cd projects/02-LedgerLens/backend
+cd backend
 pytest -q
 ```
 
