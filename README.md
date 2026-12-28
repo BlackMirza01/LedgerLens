@@ -10,7 +10,6 @@ After the first version, the project went through a round of review, fixes and t
 
 | Problem | Fix |
 |---|---|
-| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
 | Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
 | Invoice XML parsing was open to XXE attacks | External entities and network access are blocked |
 | Upload size was not capped | Uploads are limited to 10 MB |
