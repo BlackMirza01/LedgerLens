@@ -4,28 +4,22 @@ Small invoice desk for Bottega Demo: upload PDF/JPG/PNG/XML, extract what we can
 
 No cloud OCR — FatturaPA XML is parsed for real; everything else goes through a deterministic mock extractor.
 
-## What was fixed and improved
+## Challenges and fixes
 
 After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
 
-**Security**
-
-- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
-- Login attempts are limited to 5 failures per 15 minutes for each address and email.
-- Invoice XML is parsed without external entities or network access, which blocks XXE attacks.
-- Uploads are capped at 10 MB.
-- Token handling moved from `python-jose` to `PyJWT`.
-
-**Approval rules**
-
-- Nobody can approve a document they uploaded, and approvers cannot change invoice amounts.
-- Approved documents are locked against edits, rejection and reprocessing.
-- Edits, approvals and rejections are written to an audit log.
-
-**Setup and packages**
-
-- The seed script no longer crashes when its output is redirected on Windows.
-- FastAPI, PyJWT, lxml, python-multipart, pytest, React Router and Vite were updated to clear known vulnerabilities.
+| Problem | Fix |
+|---|---|
+| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
+| Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
+| Invoice XML parsing was open to XXE attacks | External entities and network access are blocked |
+| Upload size was not capped | Uploads are limited to 10 MB |
+| Token handling relied on `python-jose` | It moved to `PyJWT` |
+| Uploaders and approvers had too much control over invoices | Nobody approves their own upload, and approvers can't change amounts |
+| Approved documents could still be changed | They are locked against edits, rejection and reprocessing |
+| Decisions and edits needed a trail | Edits, approvals and rejections go to an audit log |
+| The seed script crashed on Windows when output was redirected | The crash is fixed |
+| Some packages had known vulnerabilities | They were updated |
 
 **Testing**
 
